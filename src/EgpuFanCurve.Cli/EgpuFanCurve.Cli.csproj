@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>egpu-fancurve-cli</AssemblyName>
+    <RootNamespace>EgpuFanCurve.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EgpuFanCurve.Core\EgpuFanCurve.Core.csproj" />
+  </ItemGroup>
+
+</Project>

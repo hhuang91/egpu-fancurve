@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <Product>eGPU Fan Curve</Product>
+    <Description>Minimal fan-curve controller for the Razer Core X V2 eGPU enclosure.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EgpuFanCurve.Cli/EgpuFanCurve.Cli.csproj" />
+    <Project Path="src/EgpuFanCurve.Core/EgpuFanCurve.Core.csproj" />
+    <Project Path="src/EgpuFanCurve/EgpuFanCurve.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EgpuFanCurve.Tests/EgpuFanCurve.Tests.csproj" />
+  </Folder>
+</Solution>
