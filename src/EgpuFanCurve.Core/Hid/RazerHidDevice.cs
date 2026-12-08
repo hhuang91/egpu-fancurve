@@ -109,8 +109,9 @@ public sealed class RazerHidDevice : IDisposable
                     break; // New / Failed / Timeout: resend
                 }
             }
-            throw new RazerCommandException(
-                $"No valid response to command 0x{commandClass:X2}/0x{commandId:X2} (last status: {lastStatus?.ToString() ?? "none"}).");
+            throw new RazerCommandException(lastStatus == RazerStatus.Failed
+                ? $"The device rejected command 0x{commandClass:X2}/0x{commandId:X2} (status: Failed)."
+                : $"No valid response to command 0x{commandClass:X2}/0x{commandId:X2} (last status: {lastStatus?.ToString() ?? "none"}).");
         }
     }
 

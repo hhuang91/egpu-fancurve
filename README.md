@@ -46,6 +46,13 @@ Determined by studying how Synapse 4 talks to the enclosure, then verified on th
   | `0x83` | Get fan info | `[6]` → byte 6 = min/100, byte 10 = max/100 (1000–2800 RPM) |
   | `0x85` | Get temperatures | → `[count, °C, ...]` (one chassis sensor) |
 
+- **Device mode** (class `0x00`): `0x04` sets it with `[mode, 0]`, `0x84` reads it → `[mode]`;
+  `0` = normal, `3` = driver. The thermal *set* commands (`0x01`, `0x02`) are rejected with status `3`
+  in normal mode, even "set fan mode auto"; in normal mode the firmware always runs the fan. The enclosure
+  starts in normal mode and can fall back to it (it did after the PC crashed and rebooted), so the app enters
+  driver mode whenever it switches the fan to manual, as Synapse does on connect. Leaving driver mode returns the
+  fan to firmware auto; that is how the fan is handed back on exit.
+
 - **Curve:** the curve runs on the PC, not in the enclosure. Below the first point it ramps
   from an implicit 1000 RPM at 30 °C (GPU) / 20 °C (chassis); between points it interpolates
   linearly; above the last point it holds. A new RPM is sent only when it changes.

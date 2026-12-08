@@ -32,6 +32,21 @@ public class RazerPacketTests
     }
 
     [Fact]
+    public void BuildsSetDriverModePacket()
+    {
+        // Device mode 3 (driver) must be set before the enclosure accepts thermal set commands.
+        var packet = RazerPacket.Build(transactionId: 7, dataSize: 2, commandClass: 0x00, commandId: 0x04, [0x03, 0x00]);
+
+        Assert.Equal(7, packet[1]);
+        Assert.Equal(2, packet[5]);
+        Assert.Equal(0x00, packet[6]);
+        Assert.Equal(0x04, packet[7]);
+        Assert.Equal(0x03, packet[8]);
+        Assert.Equal(0x00, packet[9]);
+        Assert.Equal(0x02 ^ 0x04 ^ 0x03, packet[88]);
+    }
+
+    [Fact]
     public void RejectsMoreArgumentsThanDataSize() =>
         Assert.Throws<ArgumentException>(() => RazerPacket.Build(0, 2, 0x0D, 0x01, [1, 2, 3]));
 

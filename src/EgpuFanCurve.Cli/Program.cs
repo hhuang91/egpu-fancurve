@@ -26,8 +26,8 @@ try
         "set-rpm" => SetRpm(args),
         "auto" => WithDevice(device =>
         {
-            device.SetFanMode(DeviceFanMode.Auto);
-            Console.WriteLine($"Fan mode: {device.GetFanMode()}");
+            device.ReleaseToFirmware();
+            Console.WriteLine($"Fan mode: {device.GetFanMode()}, device mode: {device.GetDeviceMode()}");
         }),
         "run" => RunCurve(),
         "help" or "-h" or "--help" or "/?" => PrintUsage(0),
@@ -62,6 +62,7 @@ static int Status() => WithDevice(device =>
 {
     var (min, max) = device.GetFanRange();
     Console.WriteLine($"Device       : Razer Core X V2 ({device.DevicePath})");
+    Console.WriteLine($"Device mode  : {device.GetDeviceMode()}");
     Console.WriteLine($"Fan mode     : {device.GetFanMode()}");
     Console.WriteLine($"Fan speed    : {device.GetFanSpeed()} RPM (range {min}-{max})");
     Console.WriteLine($"Chassis temp : {string.Join(", ", device.GetTemperatures().Select(t => $"{t} °C"))}");
@@ -103,7 +104,7 @@ static int SetRpm(string[] args)
     {
         var (min, max) = device.GetFanRange();
         int clamped = Math.Clamp(rpm, min, max);
-        device.SetFanMode(DeviceFanMode.Manual);
+        device.TakeManualControl();
         device.SetFanSpeed(clamped);
         Console.WriteLine($"Fan mode: {device.GetFanMode()}, target: {clamped} RPM" +
             (clamped != rpm ? $" (clamped to {min}-{max})" : "") +

@@ -124,7 +124,7 @@ public sealed class FanController : IDisposable
         {
             try
             {
-                _device.SetFanMode(DeviceFanMode.Auto);
+                _device.ReleaseToFirmware();
                 Log.Info("Fan handed back to firmware auto.");
             }
             catch (Exception ex)
@@ -171,6 +171,7 @@ public sealed class FanController : IDisposable
         {
             var temps = _device.GetTemperatures();
             int? chassis = temps.Count > 0 ? temps[0] : null;
+            var deviceMode = _device.GetDeviceMode();
             var mode = _device.GetFanMode();
             int rpm = _device.GetFanSpeed();
             int? target = null;
@@ -185,10 +186,11 @@ public sealed class FanController : IDisposable
 
             if (settings.Mode == FanControlMode.Auto)
             {
-                if (mode != DeviceFanMode.Auto)
+                // Manual fan control exists only in driver mode, so releasing driver mode hands the fan back.
+                if (deviceMode != DeviceMode.Normal)
                 {
-                    _device.SetFanMode(DeviceFanMode.Auto);
-                    mode = DeviceFanMode.Auto;
+                    _device.ReleaseToFirmware();
+                    mode = _device.GetFanMode();
                     Log.Info("Fan mode -> firmware auto.");
                 }
                 _lastSetRpm = null;
@@ -205,9 +207,11 @@ public sealed class FanController : IDisposable
                     fallback = true;
                 }
 
-                if (mode != DeviceFanMode.Manual)
+                // The enclosure can fall back to normal device mode (fan in firmware auto), e.g. after the PC
+                // reboots; TakeManualControl re-enters driver mode before switching the fan to manual.
+                if (deviceMode != DeviceMode.Driver || mode != DeviceFanMode.Manual)
                 {
-                    _device.SetFanMode(DeviceFanMode.Manual);
+                    _device.TakeManualControl();
                     mode = DeviceFanMode.Manual;
                     _lastSetRpm = null;
                     Log.Info($"Fan mode -> manual (preset {preset.Name}).");
